@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+/build/
+/local/
+/node_modules/
+/src-tauri/target/
+/src-tauri/gen/
+/src-tauri/runtime/
+/.claude/
+*.local.md

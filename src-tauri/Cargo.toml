@@ -1,0 +1,18 @@
+[package]
+name = "file-recovery"
+version = "1.0.0"
+description = "Gets back deleted files from USB sticks and lost files from this PC"
+license = "GPL-3.0-only"
+repository = "https://github.com/mmanisaligil/file-recovery"
+edition = "2021"
+rust-version = "1.85"
+
+[build-dependencies]
+tauri-build = { version = "2.8.1", features = [] }
+
+[dependencies]
+tauri = { version = "2.13.1", features = [] }
+
+[profile.release]
+strip = true
+lto = "thin"

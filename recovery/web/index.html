@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File recovery</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/app.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<main>
+  <h1>File recovery</h1>
+
+  <form id="form" novalidate>
+    <div class="where">
+      <label for="path">Drive or folder the file was in</label>
+      <div class="row">
+        <input id="path" type="text" autocomplete="off" spellcheck="false" placeholder="D:\Scans" aria-describedby="path-error plan">
+        <button type="button" id="browse">Browse…</button>
+        <button type="submit" id="scan" class="main">Scan</button>
+        <button type="button" id="cancel" hidden>Stop scan</button>
+      </div>
+      <p id="path-error" class="error" role="alert" hidden></p>
+      <div id="drives" class="drives" role="group" aria-label="Drives"></div>
+    </div>
+    <fieldset id="groups">
+      <legend>Kinds of file</legend>
+      <label><input type="checkbox" value="pictures" checked> Pictures</label>
+      <label><input type="checkbox" value="pdf" checked> PDF</label>
+      <label><input type="checkbox" value="word" checked> Word</label>
+      <label><input type="checkbox" value="excel" checked> Excel</label>
+      <label><input type="checkbox" value="powerpoint" checked> PowerPoint</label>
+      <label><input type="checkbox" value="other" checked> Everything else</label>
+    </fieldset>
+    <div id="deep-row" class="deep" hidden>
+      <label><input type="checkbox" id="deep" aria-describedby="deep-help"> Also search free space for files whose names are lost</label>
+      <p id="deep-help"></p>
+    </div>
+    <div id="plan" class="plan" aria-live="polite"></div>
+  </form>
+
+  <section id="progress" hidden aria-label="Progress">
+    <div class="progress-text"><span id="phase"></span><span id="found"></span></div>
+    <progress id="bar" max="1" aria-labelledby="phase"></progress>
+  </section>
+
+  <div id="message" role="status"></div>
+
+  <section id="results" hidden aria-label="Files found">
+    <div class="tools">
+      <strong id="summary"></strong>
+      <input id="filter" type="search" placeholder="Filter by name or folder" aria-label="Filter by name or folder">
+      <label id="gone-label"><input type="checkbox" id="gone"> <span id="gone-text"></span></label>
+    </div>
+    <div class="split">
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th class="pick"><input type="checkbox" id="all" aria-label="Select all files in the list"></th>
+            <th><button type="button" data-sort="name">Name</button></th>
+            <th><button type="button" data-sort="folder">Was in</button></th>
+            <th><button type="button" data-sort="date">Date</button></th>
+            <th class="num"><button type="button" data-sort="size">Size</button></th>
+            <th><button type="button" data-sort="state">Condition</button></th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p id="no-match" hidden>No file matches this filter.</p>
+        <button type="button" id="more" hidden></button>
+      </div>
+      <aside id="preview" hidden aria-label="Preview"></aside>
+    </div>
+    <details id="notes" hidden><summary></summary><ul></ul></details>
+  </section>
+</main>
+
+<footer id="save" hidden>
+  <form id="save-form" novalidate>
+    <span id="picked" aria-live="polite"></span>
+    <label for="folder">Save to</label>
+    <input id="folder" type="text" autocomplete="off" spellcheck="false" aria-describedby="folder-error">
+    <button type="button" id="browse-folder">Browse…</button>
+    <button type="submit" id="recover" class="main">Recover</button>
+    <p id="folder-error" class="error" role="alert" hidden></p>
+  </form>
+</footer>
+
+<dialog id="done" aria-labelledby="done-title">
+  <h2 id="done-title"></h2>
+  <div id="done-body"></div>
+  <div class="actions">
+    <button type="button" id="done-stop">Stop</button>
+    <button type="button" id="done-close">Close</button>
+    <button type="button" id="done-open" class="main">Open folder</button>
+  </div>
+</dialog>
+</body>
+</html>

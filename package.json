@@ -1,0 +1,13 @@
+{
+  "name": "file-recovery",
+  "version": "1.0.0",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "runtime": "python scripts/bundle_runtime.py",
+    "build": "npm run runtime && tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.1"
+  }
+}

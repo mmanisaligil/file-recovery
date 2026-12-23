@@ -1,0 +1,24 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "File Recovery",
+  "version": "../package.json",
+  "identifier": "io.github.mmanisaligil.filerecovery",
+  "app": {
+    "windows": [],
+    "security": { "capabilities": [] }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "publisher": "Melih Manisaligil",
+    "homepage": "https://github.com/mmanisaligil/file-recovery",
+    "category": "Utility",
+    "shortDescription": "Gets back deleted files from USB sticks and lost files from this PC",
+    "copyright": "GPL-3.0-only",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.ico"],
+    "resources": { "runtime/": "runtime/" },
+    "windows": {
+      "nsis": { "installMode": "currentUser" }
+    }
+  }
+}

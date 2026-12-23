@@ -1,0 +1,69 @@
+# Tests every change. A tag such as v1.0.0 also builds the installer and puts it in a draft release.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - run: python -m unittest
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Check that the tag matches the version
+        run: |
+          $version = (Get-Content package.json | ConvertFrom-Json).version
+          if ("v$version" -ne $env:GITHUB_REF_NAME) { throw "The tag is $env:GITHUB_REF_NAME, but package.json says $version" }
+          "VERSION=$version" >> $env:GITHUB_ENV
+      - run: npm ci
+      - run: npm run build
+      - name: Install it and check that the installed tool starts
+        run: |
+          Start-Process "src-tauri/target/release/bundle/nsis/File Recovery_$($env:VERSION)_x64-setup.exe" /S -Wait
+          $app = Get-ChildItem "$env:LOCALAPPDATA/File Recovery" -Filter file-recovery.exe
+          $window = Start-Process $app.FullName -PassThru
+          $child = $null
+          foreach ($i in 1..30) {
+            Start-Sleep 1
+            $child = Get-CimInstance Win32_Process -Filter "ParentProcessId=$($window.Id) and Name='python.exe'"
+            $port = if ($child) { (Get-NetTCPConnection -OwningProcess $child.ProcessId -State Listen -ErrorAction Ignore).LocalPort }
+            if ($port) { break }
+          }
+          if (-not $port) { throw 'The installed app did not start its server' }
+          if ((Invoke-RestMethod "http://127.0.0.1:$port/api/ping").app -ne 'file-recovery') { throw 'Wrong answer' }
+          Stop-Process $window.Id
+          Start-Sleep 3
+          if (Get-Process -Id $child.ProcessId -ErrorAction Ignore) { throw 'The server outlived the window' }
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $name = "FileRecovery-$env:VERSION-setup.exe"
+          Copy-Item "src-tauri/target/release/bundle/nsis/File Recovery_$($env:VERSION)_x64-setup.exe" $name
+          "$((Get-FileHash $name).Hash.ToLower())  $name" | Set-Content "$name.sha256"
+          gh release create $env:GITHUB_REF_NAME $name "$name.sha256" --draft --title "File Recovery $env:VERSION" --notes "Download **$name** and run it. Windows may warn you because the installer isn't signed. The [README](https://github.com/$env:GITHUB_REPOSITORY#install) says what you will see and how to run the tool from its source instead."
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
